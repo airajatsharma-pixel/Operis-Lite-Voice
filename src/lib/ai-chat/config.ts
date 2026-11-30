@@ -1,6 +1,7 @@
 export function getOpenAiApiKey(): string | null {
   const value = process.env.OPENAI_API_KEY?.trim();
-  return value || null;
+  if (!value || value === "sk-your-key-here" || value.startsWith("sk-your")) return null;
+  return value;
 }
 
 export function getOpenAiModel(): string {

@@ -19,7 +19,7 @@ interface UseOperisVoiceOptions {
   threadId: string;
   onUserMessage: (text: string) => void;
   onAssistantReply: (text: string) => void;
-  /** After one command + spoken reply, stop (used after Hey Operis). */
+  /** After one command + spoken reply, stop (used after Hey Jarvis). */
   onTurnComplete?: () => void;
 }
 

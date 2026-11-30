@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
+import { isOperisDemoMode } from "@/lib/demo/mode";
 
 export default function HomePage() {
-  redirect("/login");
+  redirect(isOperisDemoMode() ? "/voice" : "/login");
 }

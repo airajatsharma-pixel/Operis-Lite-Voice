@@ -8,7 +8,8 @@ export function getN8nKsiAgentWebhookUrl(): string | null {
 
 export function getN8nWebhookSecret(): string | null {
   const value = process.env.N8N_WEBHOOK_SECRET?.trim();
-  return value || null;
+  if (!value || value === "your-shared-secret" || /^your[-_]/i.test(value)) return null;
+  return value;
 }
 
 export function isN8nKsiAgentConfigured(): boolean {

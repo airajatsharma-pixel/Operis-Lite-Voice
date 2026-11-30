@@ -7,14 +7,17 @@ import { mainNavigation } from "@/constants/navigation";
 import { siteConfig } from "@/config/site";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/components/providers/auth-provider";
 import { clearSession } from "@/services/auth";
 
 export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
+  const { demoMode } = useAuth();
   const voiceChrome = pathname === "/voice";
 
   const handleLogout = async () => {
+    if (demoMode) return;
     await clearSession();
     router.push("/login");
   };
@@ -98,6 +101,7 @@ export function AppSidebar() {
             <HelpCircle className="h-5 w-5" aria-hidden />
             <span className="text-label-md">Help Center</span>
           </Link>
+          {demoMode ? null : (
           <button
             type="button"
             onClick={handleLogout}
@@ -106,6 +110,7 @@ export function AppSidebar() {
             <LogOut className="h-5 w-5" aria-hidden />
             <span className="text-label-md">Log Out</span>
           </button>
+          )}
         </div>
       </div>
     </aside>

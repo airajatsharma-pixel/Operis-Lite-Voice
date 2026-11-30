@@ -10,7 +10,8 @@ export const WAKE_WORD_SENSITIVITY = 0.55;
 
 export function getPicovoiceAccessKey(): string | null {
   const value = process.env.PICOVOICE_ACCESS_KEY?.trim();
-  return value || null;
+  if (!value || value === "your_picovoice_access_key" || /^your[-_]/i.test(value)) return null;
+  return value;
 }
 
 export function getPicovoiceAccessKeyError(): string | null {

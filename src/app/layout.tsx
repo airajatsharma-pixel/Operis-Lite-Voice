@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { AppProviders } from "@/components/providers/app-providers";
+import { isOperisDemoMode } from "@/lib/demo/mode";
 import { seoConfig, siteUrl } from "@/config/seo";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
@@ -55,7 +56,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="light">
       <body className={`${inter.variable} font-sans antialiased`}>
-        <AppProviders>{children}</AppProviders>
+        <AppProviders demoMode={isOperisDemoMode()}>{children}</AppProviders>
       </body>
     </html>
   );

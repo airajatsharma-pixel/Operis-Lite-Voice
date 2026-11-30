@@ -6,12 +6,18 @@ import { AuthProvider } from "@/components/providers/auth-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { createQueryClient } from "@/lib/query-client";
 
-export function AppProviders({ children }: { children: React.ReactNode }) {
+export function AppProviders({
+  demoMode,
+  children,
+}: {
+  demoMode: boolean;
+  children: React.ReactNode;
+}) {
   const [queryClient] = useState(() => createQueryClient());
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
+      <AuthProvider demoMode={demoMode}>
         <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
       </AuthProvider>
     </QueryClientProvider>

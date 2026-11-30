@@ -7,6 +7,7 @@ import { mainNavigation } from "@/constants/navigation";
 import { siteConfig } from "@/config/site";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/components/providers/auth-provider";
 import { clearSession } from "@/services/auth";
 import { useUiStore } from "@/store/ui-store";
 
@@ -14,8 +15,10 @@ export function MobileSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { sidebarMobileOpen, setSidebarMobileOpen } = useUiStore();
+  const { demoMode } = useAuth();
 
   const handleLogout = async () => {
+    if (demoMode) return;
     await clearSession();
     setSidebarMobileOpen(false);
     router.push("/login");
@@ -57,6 +60,7 @@ export function MobileSidebar() {
             );
           })}
         </nav>
+        {demoMode ? null : (
         <div className="mt-6 space-y-2 border-t border-operis-outline-variant/30 pt-4">
           <button
             type="button"
@@ -67,6 +71,7 @@ export function MobileSidebar() {
             Log Out
           </button>
         </div>
+        )}
       </SheetContent>
     </Sheet>
   );

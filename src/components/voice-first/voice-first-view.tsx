@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { AudioLines, Mic } from "lucide-react";
 import { useOperisAgentChat } from "@/hooks/use-operis-agent-chat";
 import { useOperisVoice } from "@/hooks/use-operis-voice";
-import { useWakeWord } from "@/hooks/use-wake-word";
+import { useOpenWakeWord } from "@/hooks/use-open-wake-word";
 import { cn } from "@/lib/utils";
 
 export function VoiceFirstView() {
@@ -36,7 +36,7 @@ export function VoiceFirstView() {
     }
   }, [resumeWake]);
 
-  const wake = useWakeWord({
+  const wake = useOpenWakeWord({
     onDetected: () => {
       void beginConversation();
     },
@@ -58,7 +58,7 @@ export function VoiceFirstView() {
     return () => {
       void wake.stop();
     };
-    // Start Hey Operis once on this page.
+    // Start Hey Jarvis once on this page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -94,16 +94,20 @@ export function VoiceFirstView() {
     : wake.error && !voice.isActive
       ? wake.error
       : isThinking
-        ? "Working on it…"
+        ? "Processing…"
         : isSpeaking
           ? "Operis is speaking"
           : isListening
-            ? "Listening — speak now"
-            : wakeReady
-              ? "Ready and listening..."
-              : wake.status === "starting"
-                ? "Starting microphone…"
-                : "Tap the microphone to begin";
+            ? "Listening for your command"
+            : wake.status === "detected"
+              ? "Hey Jarvis detected"
+              : wake.status === "listening"
+                ? "Listening for Hey Jarvis"
+                : wake.status === "paused"
+                  ? "Wake word paused"
+                  : wake.status === "starting"
+                    ? "Starting Hey Jarvis…"
+                    : "Tap the microphone to talk";
 
   return (
     <div className="relative min-h-[calc(100dvh-4rem)] overflow-hidden bg-[#020617] text-white">
@@ -172,7 +176,7 @@ export function VoiceFirstView() {
           >
             {voice.isActive
               ? "Tap to stop · or press Escape"
-              : "Say “Hey Operis” or tap the microphone"}
+              : "Say “Hey Jarvis” or tap the microphone"}
           </button>
 
           <p

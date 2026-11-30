@@ -13,9 +13,23 @@ import {
   invokeKsiAgent,
 } from "@/lib/n8n/ksi-agent";
 import { getN8nKsiAgentConfigError } from "@/lib/n8n/config";
+import { isOperisDemoMode } from "@/lib/demo/mode";
+import {
+  clientIp,
+  isSameOriginRequest,
+  rateLimit,
+  redactSensitiveError,
+  retryAfterSeconds,
+} from "@/lib/demo/request-guard";
+import { DEMO_SESSION } from "@/lib/demo/session";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
+
+/** Public demo: reject large uploads that the 30s recorder cannot produce. */
+const DEMO_AUDIO_MAX_BYTES = 1_500_000;
+const DEMO_VOICE_LIMIT = 15;
+const DEMO_VOICE_WINDOW_MS = 10 * 60 * 1000;
 
 /** Slightly faster speech for Operis voice (OpenAI TTS speed: 0.25–4.0) */
 const OPERIS_VOICE_TTS_SPEED = 1.1;
@@ -32,14 +46,43 @@ function truncateForTts(text: string): string {
 }
 
 export async function POST(request: Request) {
-  const supabase = createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+  const demoMode = isOperisDemoMode();
+  let actorId: string;
+  let actorEmail: string | undefined;
 
-  if (authError || !user) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (demoMode) {
+    if (!isSameOriginRequest(request)) {
+      return Response.json(
+        { error: "This demo only accepts requests from the Operis Voice page." },
+        { status: 403 }
+      );
+    }
+
+    const limited = rateLimit(`voice:${clientIp(request)}`, DEMO_VOICE_LIMIT, DEMO_VOICE_WINDOW_MS);
+    const globalLimited = rateLimit("voice:global", 120, DEMO_VOICE_WINDOW_MS);
+    if (!limited.ok || !globalLimited.ok) {
+      const retryAfterSec = Math.max(retryAfterSeconds(limited), retryAfterSeconds(globalLimited));
+      return Response.json(
+        { error: "Demo limit reached. Please wait a few minutes and try again." },
+        { status: 429, headers: { "Retry-After": String(retryAfterSec) } }
+      );
+    }
+
+    actorId = DEMO_SESSION.id;
+    actorEmail = DEMO_SESSION.email;
+  } else {
+    const supabase = createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return Response.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    actorId = user.id;
+    actorEmail = user.email ?? undefined;
   }
 
   const openAiError = getOpenAiConfigError();
@@ -66,6 +109,10 @@ export async function POST(request: Request) {
     return Response.json({ error: "threadId is required." }, { status: 400 });
   }
 
+  if (demoMode && !/^[0-9a-f-]{8,64}$/i.test(threadId)) {
+    return Response.json({ error: "threadId is invalid." }, { status: 400 });
+  }
+
   if (!audioEntry || typeof audioEntry === "string") {
     return Response.json({ error: "Audio file is required." }, { status: 400 });
   }
@@ -73,6 +120,10 @@ export async function POST(request: Request) {
   const audio = audioEntry as Blob;
   if (audio.size === 0) {
     return Response.json({ error: "Audio file is empty." }, { status: 400 });
+  }
+
+  if (demoMode && audio.size > DEMO_AUDIO_MAX_BYTES) {
+    return Response.json({ error: "Audio file is too large for the demo." }, { status: 413 });
   }
 
   if (audio.size > WHISPER_MAX_BYTES) {
@@ -104,15 +155,18 @@ export async function POST(request: Request) {
       return Response.json({ error: "No speech detected." }, { status: 400 });
     }
 
-    const sessionId = buildOperisKsiSessionId(user.id, threadId);
+    const sessionId = buildOperisKsiSessionId(actorId, threadId);
     const agentResult = await invokeKsiAgent({
-      chatInput: transcript,
+      chatInput: demoMode ? transcript.slice(0, 2000) : transcript,
       sessionId,
-      userEmail: user.email ?? undefined,
+      userEmail: actorEmail,
     });
 
     if (!agentResult.ok) {
-      return Response.json({ error: agentResult.error }, { status: 502 });
+      return Response.json(
+        { error: demoMode ? redactSensitiveError(agentResult.error) : agentResult.error },
+        { status: 502 }
+      );
     }
 
     const output = agentResult.output;
@@ -134,7 +188,10 @@ export async function POST(request: Request) {
       spokenText: ttsInput !== output ? ttsInput : undefined,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Voice request failed.";
-    return Response.json({ error: message }, { status: 500 });
+    const raw = err instanceof Error ? err.message : "Voice request failed.";
+    return Response.json(
+      { error: demoMode ? redactSensitiveError(raw) : raw.replace(/sk-[a-zA-Z0-9_-]{4,}/g, "sk-[redacted]") },
+      { status: 500 }
+    );
   }
 }

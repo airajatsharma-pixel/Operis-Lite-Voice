@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "clean": "node -e \"try{require('fs').rmSync('.next',{recursive:true,force:true})}catch(e){}\""
+    "clean": "node -e \"try{require('fs').rmSync('.next',{recursive:true,force:true})}catch(e){}\"",
+    "download:openwakeword-models": "node scripts/download-openwakeword-models.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
@@ -26,6 +27,7 @@
     "lucide-react": "^1.16.0",
     "next": "14.2.35",
     "openai": "^6.42.0",
+    "openwakeword-web": "^0.1.0",
     "react": "^18",
     "react-dom": "^18",
     "react-hook-form": "^7.76.0",

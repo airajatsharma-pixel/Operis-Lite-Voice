@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Bell, Menu, Search, Zap } from "lucide-react";
 import { CLINICIAN_AVATAR_URL } from "@/constants/branding";
 import { siteConfig } from "@/config/site";
-import { useAuthSession } from "@/hooks/use-auth-session";
+import { useAuth } from "@/components/providers/auth-provider";
 import { clearSession } from "@/services/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,11 +17,12 @@ export function AppTopNav() {
   const router = useRouter();
   const searchPlaceholder = "Search workflow or ask AI...";
   const { setSidebarMobileOpen } = useUiStore();
-  const session = useAuthSession();
+  const { session, demoMode } = useAuth();
 
   const displayName = session?.fullName ?? "Dr. Sarah Jenkins";
 
   const handleSignOut = async () => {
+    if (demoMode) return;
     await clearSession();
     router.push("/login");
   };
@@ -98,8 +99,9 @@ export function AppTopNav() {
         <button
           type="button"
           onClick={handleSignOut}
-          className="flex items-center gap-2.5 rounded-full px-2 py-1 transition-all hover:bg-operis-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-operis-primary"
-          aria-label="User menu"
+          disabled={demoMode}
+          className="flex items-center gap-2.5 rounded-full px-2 py-1 transition-all hover:bg-operis-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-operis-primary disabled:cursor-default disabled:hover:bg-transparent"
+          aria-label={demoMode ? "Hackathon demo session" : "Sign out"}
         >
           <span className="hidden text-label-md font-semibold text-slate-900 lg:block">
             {displayName}
