@@ -1,0 +1,3 @@
+/** Clinician avatar shown in the voice chrome header */
+export const CLINICIAN_AVATAR_URL =
+  "https://lh3.googleusercontent.com/aida-public/AB6AXuDLUQVT4JGjKUK3uT9TWhkUU7e_IKodpQ0AR2jOtIZRgbrbJFGmc5-ZwTNqYdls5T-Kk_kHXKTcP9nUCc5bOq8vaXAShHmpHhXtu6qxlvAyGMJMM4UYGfScrLiTGj99H8Fe9hmmzw9lEd8oQObrlAs3O1a8VtTOkqKFaqvmyZEeutG0yVnaaFXa5D2eII7JrpsZYZ6MLv0Y0V5oaT4SL_YD4S97Tch7SU1-TJSieprkRjsbKhkkVJYYDPQJcv4ZeOmTzilypRMHElk";

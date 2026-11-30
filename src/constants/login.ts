@@ -1,0 +1,3 @@
+/** Stitch wireframe background — clinical setting, washed out under overlay */
+export const LOGIN_BACKGROUND_IMAGE =
+  "https://lh3.googleusercontent.com/aida-public/AB6AXuCP_WlF-jdj1jxxpnlis563AvGVmskIGAOJHdndXalG-b3xh2r41F_3xrqeCYnLSSfTPjQy3qhcS_rOGUaH-dCjy5KcfGA1EapH-t698lP4s78TKgsgPh16jAgXiQWRkfkRh4QW6W2z0C32qKy_vnfmej6u9Ti5XHdtjv8D12Vrc_7TJsOXv1emmy2NnZGKvbn0veuHHgHZFzfLHldCXVrZeLL0lvAl8QqEfLu261CZlTWN5a-ImrAKTZAT2Fep8eIkaQQU8u50hFk";
